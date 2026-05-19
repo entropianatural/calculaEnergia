@@ -1,687 +1,640 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cuenta Atrás del Curso</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0d0d0f;
-    --surface: #16161a;
-    --accent: #f5c842;
-    --accent2: #e8533d;
-    --text: #f0ede6;
-    --muted: #5a5760;
-    --border: #2a2830;
-    --spotify: #1DB954;
-  }
+  @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400&family=Nunito:wght@300;400;500;600;700&display=swap');
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --font-title: 'Merriweather', Georgia, serif;
+    --font-body: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+    --calm-mint: #9FE1CB;
+    --calm-mint-dark: #5DCAA5;
+    --calm-green: #1D9E75;
+    --calm-deep: #0F6E56;
+    --calm-cream: #FFF8EF;
+    --calm-peach: #FFE4D0;
+    --calm-lilac: #E9E2FF;
+    --calm-blue: #DDF2FF;
+
+    --text-main: #29433B;
+    --text-soft: #6B8078;
+    --text-muted: #8A9A94;
+
+    --glass-bg: rgba(255, 255, 255, 0.62);
+    --glass-bg-strong: rgba(255, 255, 255, 0.78);
+    --glass-border: rgba(255, 255, 255, 0.75);
+    --soft-shadow: 0 18px 45px rgba(86, 125, 113, 0.12);
+  }
 
   body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    overflow-x: hidden;
-    position: relative;
-    padding-bottom: 4rem;
-  }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
     background:
-      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(245,200,66,0.07) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 50% at 80% 90%, rgba(232,83,61,0.06) 0%, transparent 60%);
-    pointer-events: none;
-    z-index: 0;
+      radial-gradient(circle at 18% 16%, rgba(159, 225, 203, 0.45), transparent 28%),
+      radial-gradient(circle at 82% 18%, rgba(233, 226, 255, 0.55), transparent 30%),
+      radial-gradient(circle at 50% 86%, rgba(255, 228, 208, 0.55), transparent 34%),
+      linear-gradient(145deg, var(--calm-cream) 0%, var(--calm-blue) 48%, #F3FFF9 100%);
+    background-attachment: fixed;
   }
 
-  .particles {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-  }
-  .particle {
-    position: absolute;
-    border-radius: 50%;
-    opacity: 0;
-    animation: float-up linear infinite;
-  }
-  @keyframes float-up {
-    0%   { transform: translateY(110vh) scale(0); opacity: 0; }
-    10%  { opacity: 0.6; }
-    90%  { opacity: 0.3; }
-    100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
-  }
-
-  .container {
-    position: relative;
-    z-index: 1;
+  .app {
+    font-family: var(--font-body);
+    min-height: 100vh;
+    padding: 2rem 1rem 3rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0;
-    padding: 2rem;
-    max-width: 700px;
-    width: 100%;
-    text-align: center;
-  }
-
-  .label-top {
-    font-size: 0.7rem;
-    letter-spacing: 0.35em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 1.5rem;
-    opacity: 0;
-    animation: fade-in 0.8s ease forwards 0.2s;
-  }
-  @keyframes fade-in { to { opacity: 1; } }
-
-  .number-wrap {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 0.2rem;
+    overflow: hidden;
+    color: var(--text-main);
+    letter-spacing: 0.01em;
   }
 
-  .number {
-    font-family: 'Playfair Display', serif;
-    font-weight: 900;
-    font-size: clamp(9rem, 30vw, 18rem);
-    line-height: 1;
-    color: transparent;
-    -webkit-text-stroke: 2px var(--accent);
-    position: relative;
-    animation: number-appear 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    opacity: 0;
-    transform: scale(0.5) translateY(40px);
-    letter-spacing: -0.03em;
-  }
-  .number::after {
-    content: attr(data-num);
-    position: absolute;
+  .app::before {
+    content: "";
+    position: fixed;
     inset: 0;
-    color: var(--accent);
-    opacity: 0;
-    animation: glow-fill 1.8s ease forwards 0.6s;
-  }
-  @keyframes number-appear {
-    0%   { opacity: 0; transform: scale(0.4) translateY(60px); }
-    60%  { opacity: 1; transform: scale(1.04) translateY(-4px); }
-    80%  { transform: scale(0.98) translateY(2px); }
-    100% { opacity: 1; transform: scale(1) translateY(0); }
-  }
-  @keyframes glow-fill {
-    0%   { opacity: 0; }
-    50%  { opacity: 0.15; filter: blur(20px); }
-    100% { opacity: 0.08; filter: blur(8px); }
+    pointer-events: none;
+    background:
+      linear-gradient(rgba(255,255,255,0.28) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.22) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(circle at center, black 0%, transparent 78%);
+    opacity: 0.24;
   }
 
-  .dias-label {
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    font-size: clamp(1.4rem, 5vw, 2.8rem);
-    color: var(--accent);
-    opacity: 0;
-    animation: fade-in 0.8s ease forwards 0.9s;
-    margin-bottom: 1rem;
-  }
-
-  .sep {
-    width: 60px;
-    height: 1px;
-    background: var(--border);
-    margin: 1.2rem auto;
-    position: relative;
-    opacity: 0;
-    animation: fade-in 0.8s ease forwards 1s;
-  }
-  .sep::before {
-    content: '';
-    position: absolute;
+  .app::after {
+    content: "";
+    position: fixed;
+    width: 420px;
+    height: 420px;
     left: 50%;
-    top: 0;
-    transform: translateX(-50%);
-    width: 0;
-    height: 1px;
-    background: var(--accent);
-    animation: sep-expand 1s ease forwards 1.2s;
-  }
-  @keyframes sep-expand { to { width: 100%; } }
-
-  .phrase-wrap {
-    opacity: 0;
-    animation: phrase-in 1s ease forwards 1.3s;
-    min-height: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  @keyframes phrase-in {
-    0%   { opacity: 0; transform: translateY(20px); }
-    100% { opacity: 1; transform: translateY(0); }
+    top: 52%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.42), transparent 67%);
+    pointer-events: none;
+    filter: blur(6px);
+    opacity: 0.8;
   }
 
-  .phrase {
-    font-size: clamp(1rem, 2.5vw, 1.3rem);
+  .title,
+  .subtitle,
+  .orb-wrap,
+  .bar-section,
+  .result-card,
+  .task-section,
+  .complete-banner,
+  .reset-btn {
+    position: relative;
+    z-index: 2;
+  }
+
+  .title {
+    font-family: var(--font-title);
+    font-size: clamp(23px, 5vw, 30px);
     font-weight: 300;
-    line-height: 1.6;
-    color: var(--text);
-    max-width: 520px;
-    padding: 0 1rem;
-  }
-  .phrase em {
-    font-style: normal;
-    color: var(--accent);
-    font-weight: 500;
+    color: var(--text-main);
+    text-align: center;
+    margin-bottom: 8px;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+    text-shadow: 0 1px 12px rgba(255,255,255,0.8);
   }
 
   .subtitle {
-    margin-top: 2rem;
-    font-size: 0.68rem;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: var(--muted);
-    opacity: 0;
-    animation: fade-in 0.8s ease forwards 1.6s;
-    line-height: 2;
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    color: var(--text-soft);
+    text-align: center;
+    margin-bottom: 2.1rem;
+    font-weight: 400;
+    letter-spacing: 0.03em;
   }
-  .subtitle span { color: var(--accent2); }
 
-  .progress-wrap {
-    width: 100%;
-    max-width: 420px;
-    margin-top: 1.8rem;
-    opacity: 0;
-    animation: fade-in 0.8s ease forwards 1.8s;
-  }
-  .progress-meta {
+  .orb-wrap {
+    position: relative;
     display: flex;
-    justify-content: space-between;
-    font-size: 0.6rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 0.5rem;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2rem;
   }
-  .progress-bar {
-    width: 100%;
-    height: 2px;
-    background: var(--border);
-    border-radius: 2px;
-    overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--accent2), var(--accent));
-    border-radius: 2px;
-    animation: bar-grow 1.5s ease forwards 2s;
-    transform-origin: left;
-    width: 0%;
-  }
-  @keyframes bar-grow { to { width: var(--progress-pct); } }
 
-  .number-wrap .pulse {
+  .orb {
+    width: 148px;
+    height: 148px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 25%, rgba(255,255,255,0.95), rgba(255,255,255,0.42) 38%, rgba(159,225,203,0.28) 100%);
+    border: 2px solid rgba(159, 225, 203, 0.95);
+    box-shadow:
+      0 18px 45px rgba(93, 202, 165, 0.20),
+      inset 0 0 28px rgba(255,255,255,0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+  }
+
+  .orb:hover {
+    transform: scale(1.04);
+    border-color: #5DCAA5;
+    box-shadow:
+      0 22px 55px rgba(93, 202, 165, 0.28),
+      inset 0 0 32px rgba(255,255,255,0.75);
+  }
+
+  .orb:active { transform: scale(0.97); }
+
+  .orb-inner {
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-soft);
+    text-align: center;
+    line-height: 1.5;
+    padding: 0 16px;
+    pointer-events: none;
+    z-index: 2;
+    position: relative;
+    letter-spacing: 0.025em;
+  }
+
+  .orb-pulse {
     position: absolute;
-    width: 100%;
-    height: 100%;
-    border: 1px solid var(--accent);
-    opacity: 0;
-    border-radius: 4px;
-    animation: pulse-ring 3s ease infinite 2s;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, #9FE1CB33, transparent 70%);
+    animation: none;
+  }
+
+  @keyframes pulse-scan {
+    0% { transform: scale(0.85); opacity: 0.5; }
+    50% { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(0.85); opacity: 0.5; }
+  }
+
+  .scanning .orb-pulse { animation: pulse-scan 1.4s ease-in-out infinite; }
+  .scanning .orb { border-color: #1D9E75; }
+
+  .rings {
+    position: absolute;
+    inset: -20px;
     pointer-events: none;
   }
-  @keyframes pulse-ring {
-    0%   { opacity: 0; transform: scale(0.96); }
-    30%  { opacity: 0.12; }
-    100% { opacity: 0; transform: scale(1.06); }
-  }
 
-  /* ── SPOTIFY SECTION ────────────────────────────────────────────── */
-  .spotify-section {
-    width: 100%;
-    max-width: 620px;
-    margin-top: 3rem;
-    opacity: 0;
-    animation: fade-in 0.8s ease forwards 2.2s;
-  }
-
-  .spotify-header {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 1.4rem;
-    justify-content: center;
-  }
-  .spotify-header-text {
-    font-size: 0.65rem;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .spotify-header-text span { color: var(--spotify); }
-
-  .playlists-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-  }
-
-  .playlist-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 1rem 1.2rem;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    text-decoration: none;
-    color: var(--text);
-    transition: border-color 0.2s, background 0.2s, transform 0.15s;
-    opacity: 0;
-    transform: translateY(12px);
-    animation: card-in 0.5s ease forwards;
-  }
-  .playlist-card:hover {
-    border-color: var(--spotify);
-    background: #1a1e1a;
-    transform: translateY(-2px);
-  }
-  @keyframes card-in { to { opacity: 1; transform: translateY(0); } }
-
-  .playlist-emoji {
-    font-size: 1.8rem;
-    flex-shrink: 0;
-    width: 44px;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #1e2420;
-    border-radius: 8px;
-  }
-
-  .playlist-info { flex: 1; text-align: left; }
-  .playlist-name { font-size: 0.9rem; font-weight: 500; color: var(--text); margin-bottom: 0.2rem; }
-  .playlist-desc { font-size: 0.72rem; color: var(--muted); line-height: 1.4; }
-
-  .spotify-btn {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    background: var(--spotify);
-    color: #000;
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 0.4rem 0.75rem;
-    border-radius: 20px;
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition: opacity 0.2s, transform 0.15s;
-  }
-  .playlist-card:hover .spotify-btn { opacity: 0.9; transform: scale(1.04); }
-
-  .loading-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.8rem;
-    padding: 2rem;
-    color: var(--muted);
-    font-size: 0.8rem;
-    letter-spacing: 0.1em;
-  }
-  .loader {
-    width: 28px;
-    height: 28px;
-    border: 2px solid var(--border);
-    border-top-color: var(--spotify);
+  .ring {
+    position: absolute;
     border-radius: 50%;
-    animation: spin 0.8s linear infinite;
+    border: 1px solid rgba(159, 225, 203, 0.85);
+    opacity: 0;
+    inset: 20px;
   }
-  @keyframes spin { to { transform: rotate(360deg); } }
 
-  .error-state {
+  .scanning .ring:nth-child(1) { animation: ring-out 2s ease-out 0s infinite; }
+  .scanning .ring:nth-child(2) { animation: ring-out 2s ease-out 0.5s infinite; }
+  .scanning .ring:nth-child(3) { animation: ring-out 2s ease-out 1s infinite; }
+
+  @keyframes ring-out {
+    0% { inset: 20px; opacity: 0.7; }
+    100% { inset: -20px; opacity: 0; }
+  }
+
+  .bar-section {
+    width: 100%;
+    max-width: 380px;
+    margin-bottom: 1.5rem;
+    display: none;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    padding: 1rem;
+    box-shadow: var(--soft-shadow);
+    backdrop-filter: blur(14px);
+  }
+
+  .bar-section.visible { display: block; }
+
+  .bar-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .bar-label {
+    font-size: 13.5px;
+    color: var(--text-soft);
+    font-weight: 600;
+    letter-spacing: 0.025em;
+  }
+
+  .bar-pct {
+    font-family: var(--font-title);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--text-main);
+    letter-spacing: 0;
+  }
+
+  .bar-track {
+    height: 18px;
+    background: rgba(255, 255, 255, 0.55);
+    border-radius: 100px;
+    overflow: hidden;
+    border: 0.5px solid rgba(159, 225, 203, 0.45);
+  }
+
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #5DCAA5, #1D9E75);
+    border-radius: 100px;
+    transition: width 0.25s ease-out;
+  }
+
+  .bar-fill.complete {
+    background: linear-gradient(90deg, #5DCAA5, #0F6E56);
+  }
+
+  .result-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--border-radius-lg, 22px);
+    padding: 1.25rem 1.5rem;
+    display: none;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--soft-shadow);
+    backdrop-filter: blur(16px);
+  }
+
+  .result-card.visible { display: block; }
+
+  .result-emoji {
+    font-size: 32px;
+    margin-bottom: 8px;
+    display: block;
     text-align: center;
-    padding: 1.5rem;
-    color: var(--muted);
-    font-size: 0.8rem;
-    line-height: 1.6;
   }
-  .retry-btn {
-    margin-top: 0.8rem;
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 0.4rem 1rem;
-    border-radius: 20px;
-    font-size: 0.72rem;
+
+  .result-msg {
+    font-family: var(--font-title);
+    font-size: 17px;
+    color: var(--text-main);
+    font-weight: 300;
+    text-align: center;
+    margin-bottom: 7px;
+    line-height: 1.4;
+  }
+
+  .result-sub {
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    color: var(--text-soft);
+    text-align: center;
+    line-height: 1.5;
+    font-weight: 400;
+  }
+
+  .task-section {
+    width: 100%;
+    max-width: 380px;
+    display: none;
+  }
+
+  .task-section.visible { display: block; }
+
+  .task-heading {
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    color: var(--text-soft);
+    font-weight: 600;
+    margin-bottom: 10px;
+    text-align: center;
+    line-height: 1.45;
+    text-shadow: 0 1px 10px rgba(255,255,255,0.7);
+  }
+
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 15px;
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--border-radius-md, 16px);
     cursor: pointer;
-    transition: border-color 0.2s, color 0.2s;
-    font-family: inherit;
+    margin-bottom: 8px;
+    transition: background 0.15s, border-color 0.15s, opacity 0.3s, transform 0.15s;
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--text-main);
+    box-shadow: 0 10px 26px rgba(86, 125, 113, 0.08);
+    backdrop-filter: blur(14px);
   }
-  .retry-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .task-item:hover {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(93, 202, 165, 0.55);
+    transform: translateY(-1px);
+  }
+
+  .task-item.done {
+    opacity: 0.45;
+    pointer-events: none;
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
+
+  .task-icon { font-size: 20px; flex-shrink: 0; }
+
+  .task-text {
+    flex: 1;
+    line-height: 1.45;
+  }
+
+  .task-check {
+    font-size: 16px;
+    color: #1D9E75;
+    opacity: 0;
+    flex-shrink: 0;
+    transition: opacity 0.3s;
+    font-weight: 700;
+  }
+
+  .task-item.done .task-check { opacity: 1; }
+
+  .complete-banner {
+    width: 100%;
+    max-width: 380px;
+    background: var(--glass-bg-strong);
+    border: 1px solid rgba(159, 225, 203, 0.95);
+    border-radius: var(--border-radius-lg, 22px);
+    padding: 1.25rem;
+    text-align: center;
+    display: none;
+    margin-top: 1rem;
+    box-shadow: var(--soft-shadow);
+    backdrop-filter: blur(16px);
+  }
+
+  .complete-banner.visible { display: block; }
+
+  .complete-banner p:first-child {
+    font-size: 26px;
+    margin-bottom: 6px;
+  }
+
+  .complete-banner p:last-child {
+    font-family: var(--font-title);
+    font-size: 16px;
+    color: var(--text-main);
+    font-weight: 300;
+    line-height: 1.45;
+  }
+
+  .reset-btn {
+    margin-top: 1.5rem;
+    background: rgba(255, 255, 255, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: var(--border-radius-md, 16px);
+    padding: 8px 20px;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+    display: none;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 10px 26px rgba(86, 125, 113, 0.08);
+  }
+
+  .reset-btn:hover {
+    background: rgba(255, 255, 255, 0.86);
+    transform: translateY(-1px);
+  }
+
+  .reset-btn.visible { display: inline-block; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orb,
+    .task-item,
+    .reset-btn,
+    .bar-fill {
+      transition: none;
+    }
+
+    .scanning .orb-pulse,
+    .scanning .ring:nth-child(1),
+    .scanning .ring:nth-child(2),
+    .scanning .ring:nth-child(3) {
+      animation: none;
+    }
+  }
 </style>
-</head>
-<body>
 
-<div class="particles" id="particles"></div>
+<div class="app">
+  <h2 class="sr-only">Medidor de estado de ánimo interactivo</h2>
 
-<div class="container">
-  <p class="label-top">Cuenta atrás · Fin del curso</p>
+  <p class="title">¿Cómo está tu energía hoy?</p>
+  <p class="subtitle">Toca el orbe y deja que respire contigo</p>
 
-  <div class="number-wrap">
-    <div class="pulse"></div>
-    <div class="number" id="mainNumber" data-num="0">0</div>
-  </div>
-
-  <div class="dias-label" id="diasLabel">días</div>
-  <div class="sep"></div>
-
-  <div class="phrase-wrap">
-    <p class="phrase" id="phrase">—</p>
-  </div>
-
-  <p class="subtitle" id="subtitle"></p>
-
-  <div class="progress-wrap">
-    <div class="progress-meta">
-      <span>Inicio del curso</span>
-      <span id="progressPct">0%</span>
+  <div class="orb-wrap" id="orbWrap">
+    <div class="rings">
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
     </div>
-    <div class="progress-bar">
-      <div class="progress-fill" id="progressFill"></div>
+
+    <div class="orb" id="orb" onclick="startScan()">
+      <div class="orb-pulse"></div>
+      <div class="orb-inner" id="orbText">Tócame<br>✨</div>
     </div>
   </div>
 
-  <!-- SECCIÓN SPOTIFY -->
-  <div class="spotify-section">
-    <div class="spotify-header">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="12" cy="12" r="12" fill="#1DB954"/>
-        <path d="M17.25 16.5c-.2 0-.35-.07-.48-.18-2.03-1.21-4.58-1.48-7.59-.81-.18.04-.37-.07-.41-.25s.07-.37.25-.41c3.27-.74 6.07-.44 8.31.93.17.1.22.31.12.48-.07.15-.21.24-.2.24zm.96-2.3c-.25 0-.43-.1-.57-.22-2.31-1.42-5.83-1.83-8.56-1-.2.06-.42-.05-.49-.25-.06-.2.05-.42.25-.49 3.12-.95 7-.48 9.59 1.14.18.1.24.35.13.53-.1.16-.24.29-.35.29zm.09-2.37c-.07 0-.15-.02-.22-.05-2.72-1.62-7.22-1.77-9.82-.98-.23.07-.48-.06-.55-.29s.06-.48.29-.55c2.93-.89 7.78-.72 10.85 1.13.22.13.29.41.16.63-.09.15-.24.11-.71.11z" fill="white"/>
-      </svg>
-      <span class="spotify-header-text">Música del día en <span>Spotify</span></span>
+  <div class="bar-section" id="barSection">
+    <div class="bar-label-row">
+      <span class="bar-label">Tu energía vital</span>
+      <span class="bar-pct" id="barPct">0%</span>
     </div>
-    <div id="playlistsContainer">
-      <div class="loading-state">
-        <div class="loader"></div>
-        <span>Buscando la banda sonora perfecta…</span>
-      </div>
+    <div class="bar-track">
+      <div class="bar-fill" id="barFill"></div>
     </div>
   </div>
+
+  <div class="result-card" id="resultCard">
+    <span class="result-emoji" id="resultEmoji">🌿</span>
+    <p class="result-msg" id="resultMsg">Tu energía está casi completa</p>
+    <p class="result-sub" id="resultSub">Solo te falta una pequeña chispa</p>
+  </div>
+
+  <div class="task-section" id="taskSection">
+    <p class="task-heading">Para llegar al 100%, regálate una de estas cositas 💛</p>
+    <div id="taskList"></div>
+  </div>
+
+  <div class="complete-banner" id="completeBanner">
+    <p>🌟</p>
+    <p>¡Energía al 100%! Hoy estás brillando bonito ✨</p>
+  </div>
+
+  <button class="reset-btn" id="resetBtn" onclick="resetAll()">Volver a medir</button>
 </div>
 
 <script>
-  const frases = [
-    "Hoy puede ser un gran día… o al menos un día con café.",
-    "Paso a paso se llega lejos. Corriendo también, pero cansa más.",
-    "Hazlo por tu yo del futuro, que bastante tendrá con sobrevivir al lunes.",
-    "No necesitas tenerlo todo claro, solo empezar sin tropezar demasiado.",
-    "Si el plan A falla, recuerda que el abecedario tiene muchas letras.",
-    "Hoy toca brillar, aunque sea con ojeras.",
-    "Pequeños avances también cuentan, incluso si son en pijama.",
-    "Confía en ti: has sobrevivido al despertador.",
-    "No dejes para mañana lo que puedas hacer hoy… salvo ordenar archivos.",
-    "Cada día es una nueva oportunidad para hacerlo mejor o para disimular con estilo.",
-    "El éxito empieza con una decisión. Y a veces con una siesta estratégica.",
-    "No estás procrastinando: estás cargando creatividad.",
-    "Sé constante. Las gotas llenan vasos, aunque algunas caigan en el teclado.",
-    "Hoy es buen día para avanzar, aunque sea en modo tortuga.",
-    "Tus sueños no se cumplen solos. Pero tampoco hace falta correr en chanclas.",
-    "Respira, organiza y ataca. Pero primero guarda el documento.",
-    "Puedes con esto. Ya has superado reuniones que podían haber sido un correo.",
-    "La motivación va y viene; la disciplina se queda… aunque a veces llegue tarde.",
-    "Hazlo con miedo, con dudas o con sueño, pero hazlo.",
-    "Hoy no busques la perfección: busca no cerrar la pestaña equivocada.",
-    "La actitud lo cambia todo, excepto la contraseña olvidada.",
-    "Un pequeño progreso al día mantiene lejos al caos. Más o menos.",
-    "No hace falta ser perfecto para empezar; de hecho, ayuda no serlo.",
-    "Si hoy todo sale raro, al menos tendrás anécdota.",
-    "El calendario dice que hoy toca avanzar. No le discutamos.",
-    "La energía positiva no paga facturas, pero ayuda a abrir el portátil.",
-    "Sigue adelante: incluso los lunes terminan pasando.",
-    "No subestimes el poder de empezar cinco minutos. A veces engaña al cerebro.",
-    "Tú puedes. Y si no, improvisa con confianza.",
-    "Hoy ponle ganas. Si no hay ganas, ponle música."
-  ];
+const tasks = [
+  { icon: "💋", text: "Dale un beso a alguien especial" },
+  { icon: "🐶", text: "Acaricia o abraza a tu perrete" },
+  { icon: "🌅", text: "Haz una foto al atardecer o al amanecer" },
+  { icon: "🌸", text: "Huele una flor o una planta aromática" },
+  { icon: "🐦", text: "Escucha cantar a un pajarito" },
+  { icon: "🍵", text: "Prepárate una infusión calentita" },
+  { icon: "🌙", text: "Respira profundo mirando el cielo" },
+  { icon: "📖", text: "Lee unas páginas de algo que te guste" },
+  { icon: "🚶", text: "Da un paseo de cinco minutos sin el móvil" },
+  { icon: "🤗", text: "Manda un mensaje cariñoso a alguien" }
+];
 
-  // Fechas
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const nowYear = today.getFullYear();
+const messages = [
+  ["🌿", "Tu energía está muy alta", "Solo te falta una pequeña chispa para brillar del todo"],
+  ["🌻", "Qué bonita energía llevas hoy", "Estás muy cerca de sentirte en plenitud"],
+  ["🍃", "Tu energía fluye con calma", "Un pequeño gesto de amor y estarás al 100%"],
+  ["🌷", "Tu interior está en paz", "Con un momento de presencia, lo completarás"]
+];
 
-  const endCourse = new Date(nowYear, 5, 19);
-  endCourse.setHours(0,0,0,0);
-  const endCenter = new Date(nowYear, 5, 30);
-  endCenter.setHours(0,0,0,0);
+let scanning = false;
+let finalPct = 0;
+let completed = false;
 
-  if (endCourse < today) {
-    endCourse.setFullYear(nowYear + 1);
-    endCenter.setFullYear(nowYear + 1);
-  }
+function startScan() {
+  if (scanning || completed) return;
 
-  const msDay = 1000 * 60 * 60 * 24;
-  const daysToEnd    = Math.max(0, Math.ceil((endCourse - today) / msDay));
-  const daysToCenter = Math.max(0, Math.ceil((endCenter - today) / msDay));
+  scanning = true;
 
-  const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / msDay);
-  const frase = frases[dayOfYear % frases.length];
+  const orb = document.getElementById('orb');
+  const orbWrap = document.getElementById('orbWrap');
 
-  const courseStart = new Date(endCourse.getFullYear() - 1, 8, 1);
-  const totalDays   = (endCourse - courseStart) / msDay;
-  const doneDays    = (today - courseStart) / msDay;
-  const pct         = Math.min(100, Math.max(0, Math.round((doneDays / totalDays) * 100)));
+  orb.onclick = null;
+  orbWrap.classList.add('scanning');
 
-  // Número animado
-  const numEl   = document.getElementById('mainNumber');
-  const labelEl = document.getElementById('diasLabel');
+  document.getElementById('orbText').innerHTML = 'Captando<br>tu energía...';
+  document.getElementById('barSection').classList.add('visible');
 
-  function animateCount(target, duration = 1400) {
-    const start = performance.now();
-    const from  = Math.max(0, target - Math.min(target, 30));
-    function step(now) {
-      const elapsed  = now - start;
-      const progress = Math.min(1, elapsed / duration);
-      const ease     = 1 - Math.pow(1 - progress, 4);
-      const current  = Math.round(from + (target - from) * ease);
-      numEl.textContent = current;
-      numEl.dataset.num = current;
-      if (progress < 1) requestAnimationFrame(step);
-      else { numEl.textContent = target; numEl.dataset.num = target; }
-    }
-    setTimeout(() => requestAnimationFrame(step), 300);
-  }
-  animateCount(daysToEnd);
+  finalPct = Math.floor(Math.random() * 12) + 72;
+  let current = 0;
 
-  // Frase
-  const highlight = ['brillar','avanzar','puedes','constante','hazlo','confía','sigue','ponle','empezar'];
-  let phraseHTML = frase;
-  highlight.forEach(w => {
-    const re = new RegExp('\\b(' + w + ')\\b', 'gi');
-    phraseHTML = phraseHTML.replace(re, '<em>$1</em>');
-  });
-  document.getElementById('phrase').innerHTML = phraseHTML;
+  function animateFill() {
+    if (current < finalPct) {
+      current += Math.random() < 0.3 ? Math.floor(Math.random() * 3) + 1 : 1;
 
-  // Subtítulo
-  const opts = { day: 'numeric', month: 'long' };
-  document.getElementById('subtitle').innerHTML =
-    'Fin del curso: <span>' + endCourse.toLocaleDateString('es-ES', opts) + '</span>' +
-    ' &nbsp;·&nbsp; Centro hasta: <span>' + endCenter.toLocaleDateString('es-ES', opts) + '</span>' +
-    ' &nbsp;·&nbsp; Al centro: <span>' + daysToCenter + ' días</span>';
-
-  // Progreso
-  const fill = document.getElementById('progressFill');
-  fill.style.setProperty('--progress-pct', pct + '%');
-  document.getElementById('progressPct').textContent = pct + '%';
-
-  // Partículas
-  const pContainer = document.getElementById('particles');
-  const colors = ['#f5c842', '#e8533d', '#f0ede6'];
-  for (let i = 0; i < 22; i++) {
-    const p = document.createElement('div');
-    p.className = 'particle';
-    const size = Math.random() * 4 + 2;
-    p.style.cssText =
-      'width:' + size + 'px;height:' + size + 'px;left:' + (Math.random()*100) + '%;' +
-      'background:' + colors[Math.floor(Math.random()*colors.length)] + ';' +
-      'animation-duration:' + (10+Math.random()*20) + 's;' +
-      'animation-delay:' + (Math.random()*12) + 's;opacity:0;';
-    pContainer.appendChild(p);
-  }
-
-  // Fin de curso
-  if (daysToEnd === 0) {
-    numEl.textContent = '🎉';
-    numEl.style.fontSize = 'clamp(6rem, 20vw, 12rem)';
-    labelEl.textContent = '¡Curso terminado!';
-    document.getElementById('phrase').textContent = '¡Lo has conseguido! Ahora a disfrutar (y a no mirar el correo).';
-  }
-
-  // ── SPOTIFY SIN API ────────────────────────────────────────────────
-  // No se usa ninguna API, token ni backend. Cada tarjeta abre una búsqueda
-  // pública en Spotify Web con términos relacionados con la frase del día.
-  const playlistMoods = [
-    {
-      keywords: ['café', 'lunes', 'despertador', 'sueño', 'ojeras'],
-      playlists: [
-        { emoji: '☕', name: 'Café y energía suave', desc: 'Para arrancar sin prisa, pero arrancar.', query: 'morning coffee motivation playlist' },
-        { emoji: '🌤️', name: 'Buenos días con ritmo', desc: 'Pop luminoso para activar el ánimo.', query: 'good morning upbeat pop playlist' },
-        { emoji: '🎧', name: 'Modo concentración amable', desc: 'Base tranquila para entrar en tarea.', query: 'lofi focus morning playlist' },
-        { emoji: '⚡', name: 'Subidón de primera hora', desc: 'Energía rápida cuando cuesta empezar.', query: 'wake up energy playlist' }
-      ]
-    },
-    {
-      keywords: ['avanzar', 'progreso', 'paso', 'empezar', 'constante', 'gotas', 'tortuga', 'cinco minutos'],
-      playlists: [
-        { emoji: '🚶', name: 'Paso a paso', desc: 'Canciones para mantener el ritmo.', query: 'keep going motivational playlist' },
-        { emoji: '🎯', name: 'Focus de avance', desc: 'Música para trabajar con claridad.', query: 'deep focus productivity playlist' },
-        { emoji: '🌱', name: 'Pequeñas victorias', desc: 'Vibra positiva para celebrar avances.', query: 'small wins feel good playlist' },
-        { emoji: '🔥', name: 'Sin parar', desc: 'Impulso extra para seguir un poco más.', query: 'motivational workout pop playlist' }
-      ]
-    },
-    {
-      keywords: ['brillar', 'actitud', 'positivo', 'sueños', 'éxito', 'futuro', 'puedes', 'confía'],
-      playlists: [
-        { emoji: '✨', name: 'Hoy toca brillar', desc: 'Temas alegres para subir la confianza.', query: 'confidence boost playlist' },
-        { emoji: '🏆', name: 'Mentalidad ganadora', desc: 'Motivación épica sin perder elegancia.', query: 'winner mindset playlist' },
-        { emoji: '🌈', name: 'Buen rollo total', desc: 'Pop feel-good para cambiar el día.', query: 'feel good pop hits playlist' },
-        { emoji: '💪', name: 'Tú puedes', desc: 'Energía directa para creértelo.', query: 'you got this motivational playlist' }
-      ]
-    },
-    {
-      keywords: ['organiza', 'documento', 'archivos', 'contraseña', 'pestaña', 'portátil', 'correo', 'reuniones'],
-      playlists: [
-        { emoji: '💻', name: 'Productividad elegante', desc: 'Para ordenar ideas y tareas.', query: 'productive work music playlist' },
-        { emoji: '🧠', name: 'Cerebro en marcha', desc: 'Instrumental para pensar con foco.', query: 'instrumental coding focus playlist' },
-        { emoji: '📁', name: 'Orden mental', desc: 'Sonido limpio para reducir el caos.', query: 'minimal electronic focus playlist' },
-        { emoji: '📝', name: 'Guardar y seguir', desc: 'Ritmo suave para cerrar pendientes.', query: 'study chill focus playlist' }
-      ]
-    },
-    {
-      keywords: ['plan A', 'improvisa', 'raro', 'anécdota', 'disimular', 'miedo', 'dudas', 'chanclas'],
-      playlists: [
-        { emoji: '🎲', name: 'Improvisa con estilo', desc: 'Música para fluir con lo inesperado.', query: 'indie feel good playlist' },
-        { emoji: '😎', name: 'Caos con flow', desc: 'Ritmos ligeros para relativizar.', query: 'funky upbeat playlist' },
-        { emoji: '🚀', name: 'Hazlo igual', desc: 'Energía para actuar aunque haya dudas.', query: 'no fear motivational playlist' },
-        { emoji: '🎸', name: 'Día raro, buena música', desc: 'Indie y pop para convertirlo en anécdota.', query: 'quirky indie pop playlist' }
-      ]
-    },
-    {
-      keywords: ['siesta', 'procrastinando', 'creatividad', 'pijama', 'disciplina', 'ganas', 'música'],
-      playlists: [
-        { emoji: '🛋️', name: 'Creatividad cargando', desc: 'Chill para desbloquear ideas.', query: 'creative chill playlist' },
-        { emoji: '🎨', name: 'Ideas en movimiento', desc: 'Sonidos para pensar distinto.', query: 'creative flow playlist' },
-        { emoji: '🌙', name: 'Baja intensidad', desc: 'Para avanzar sin quemarte.', query: 'soft focus chill playlist' },
-        { emoji: '🎶', name: 'Ponle música', desc: 'Cuando faltan ganas, entra el ritmo.', query: 'mood booster playlist' }
-      ]
-    }
-  ];
-
-  const defaultPlaylists = [
-    { emoji: '🌟', name: 'Motivación diaria', desc: 'Un empujón musical para el día.', query: 'daily motivation playlist' },
-    { emoji: '🎧', name: 'Focus tranquilo', desc: 'Para concentrarse sin ruido mental.', query: 'focus chill playlist' },
-    { emoji: '🔥', name: 'Energía positiva', desc: 'Ritmo para subir el ánimo.', query: 'positive energy playlist' },
-    { emoji: '☀️', name: 'Buen día', desc: 'Canciones luminosas para acompañarte.', query: 'good vibes playlist' }
-  ];
-
-  function normalizeText(text) {
-    return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  }
-
-  function getPlaylistsForPhrase(text) {
-    const cleanText = normalizeText(text);
-    let bestMood = null;
-    let bestScore = 0;
-
-    playlistMoods.forEach(function(mood) {
-      const score = mood.keywords.reduce(function(total, keyword) {
-        return total + (cleanText.indexOf(normalizeText(keyword)) !== -1 ? 1 : 0);
-      }, 0);
-      if (score > bestScore) {
-        bestScore = score;
-        bestMood = mood;
+      if (current > finalPct) {
+        current = finalPct;
       }
-    });
 
-    return bestMood ? bestMood.playlists : defaultPlaylists;
+      document.getElementById('barFill').style.width = current + '%';
+      document.getElementById('barPct').textContent = current + '%';
+
+      const delay = current < finalPct * 0.6 ? 40 : current < finalPct * 0.88 ? 70 : 120;
+
+      setTimeout(animateFill, delay);
+    } else {
+      orbWrap.classList.remove('scanning');
+      document.getElementById('orbText').innerHTML = finalPct + '%<br>🌿';
+      showResult();
+    }
   }
 
-  function spotifyIcon() {
-    return '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>';
+  setTimeout(animateFill, 800);
+}
+
+function showResult() {
+  const msg = messages[Math.floor(Math.random() * messages.length)];
+
+  document.getElementById('resultEmoji').textContent = msg[0];
+  document.getElementById('resultMsg').textContent = msg[1];
+  document.getElementById('resultSub').textContent = msg[2] + ' · ' + finalPct + '% de energía';
+
+  document.getElementById('resultCard').classList.add('visible');
+
+  const shuffled = [...tasks].sort(() => Math.random() - 0.5).slice(0, 4);
+  const list = document.getElementById('taskList');
+
+  list.innerHTML = '';
+
+  shuffled.forEach((t, i) => {
+    const div = document.createElement('div');
+    div.className = 'task-item';
+    div.dataset.idx = i;
+    div.innerHTML = `<span class="task-icon">${t.icon}</span><span class="task-text">${t.text}</span><span class="task-check">✓</span>`;
+    div.onclick = () => completeTask(div);
+    list.appendChild(div);
+  });
+
+  document.getElementById('taskSection').classList.add('visible');
+  document.getElementById('resetBtn').classList.add('visible');
+}
+
+function completeTask(el) {
+  if (completed) return;
+
+  completed = true;
+  el.classList.add('done');
+
+  document.querySelectorAll('.task-item').forEach(t => {
+    t.style.pointerEvents = 'none';
+  });
+
+  let current = finalPct;
+
+  function fillToHundred() {
+    if (current < 100) {
+      current = Math.min(100, current + 1);
+
+      document.getElementById('barFill').style.width = current + '%';
+      document.getElementById('barPct').textContent = current + '%';
+
+      if (current === 100) {
+        document.getElementById('barFill').classList.add('complete');
+      }
+
+      setTimeout(fillToHundred, 35);
+    } else {
+      document.getElementById('completeBanner').classList.add('visible');
+      document.getElementById('orbText').innerHTML = '100%<br>🌟';
+    }
   }
 
-  function renderPlaylists(playlists) {
-    const container = document.getElementById('playlistsContainer');
-    container.innerHTML = '';
-    const grid = document.createElement('div');
-    grid.className = 'playlists-grid';
+  fillToHundred();
+}
 
-    playlists.forEach(function(pl, i) {
-      const searchUrl = 'https://open.spotify.com/search/' + encodeURIComponent(pl.query);
-      const card = document.createElement('a');
-      card.className = 'playlist-card';
-      card.href = searchUrl;
-      card.target = '_blank';
-      card.rel = 'noopener noreferrer';
-      card.style.animationDelay = (i * 0.1) + 's';
-      card.innerHTML =
-        '<div class="playlist-emoji">' + pl.emoji + '</div>' +
-        '<div class="playlist-info">' +
-          '<div class="playlist-name">' + pl.name + '</div>' +
-          '<div class="playlist-desc">' + pl.desc + '</div>' +
-        '</div>' +
-        '<div class="spotify-btn">' + spotifyIcon() + ' Abrir</div>';
-      grid.appendChild(card);
-    });
+function resetAll() {
+  scanning = false;
+  completed = false;
+  finalPct = 0;
 
-    container.appendChild(grid);
-  }
+  document.getElementById('orbWrap').classList.remove('scanning');
+  document.getElementById('orb').onclick = startScan;
+  document.getElementById('orbText').innerHTML = 'Tócame<br>✨';
 
-  function loadPlaylists() {
-    document.getElementById('playlistsContainer').innerHTML =
-      '<div class="loading-state"><div class="loader"></div><span>Preparando la banda sonora del día…</span></div>';
+  document.getElementById('barSection').classList.remove('visible');
+  document.getElementById('barFill').style.width = '0%';
+  document.getElementById('barFill').classList.remove('complete');
+  document.getElementById('barPct').textContent = '0%';
 
-    setTimeout(function() {
-      renderPlaylists(getPlaylistsForPhrase(frase));
-    }, 500);
-  }
+  document.getElementById('resultCard').classList.remove('visible');
+  document.getElementById('taskSection').classList.remove('visible');
+  document.getElementById('completeBanner').classList.remove('visible');
+  document.getElementById('resetBtn').classList.remove('visible');
 
-  setTimeout(loadPlaylists, 1200);
+  document.getElementById('taskList').innerHTML = '';
+}
 </script>
-</body>
-</html>
