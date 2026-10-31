@@ -1,640 +1,469 @@
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400&family=Nunito:wght@300;400;500;600;700&display=swap');
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e8b6aa" id="browserThemeColor">
+  <meta name="description" content="Un pequeño momento de calma: descubre tu energía y regálate un gesto de bienestar.">
+  <title>Tu energía de hoy · Un momento para ti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { min-width: 280px; scroll-behavior: smooth; }
+    body { margin: 0; min-width: 280px; min-height: 100vh; font-family: 'Nunito', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    button { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible { outline: 3px solid #236e5c; outline-offset: 4px; }
+    .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* Las estaciones son las meteorológicas del hemisferio norte (España).
+       La hora corresponde al reloj local del dispositivo, sin permisos de ubicación. */
+    :root {
+      color-scheme: light;
+      --ink: #263c39;
+      --soft-ink: #586c69;
+      --muted-ink: #657773;
+      --surface: rgba(255, 255, 255, .89);
+      --surface-soft: rgba(255,255,255,.75);
+      --border: rgba(255,255,255,.92);
+      --shadow: 0 22px 70px rgba(28, 69, 60, .13), 0 4px 14px rgba(28,69,60,.035);
+      --accent: #348b73;
+      --accent-dark: #226f5d;
+      --accent-light: #dcefe6;
+      --land-back: #b7cfc1;
+      --land-front: #92b4a0;
+      --foliage: #6e9e74;
+      --petal: #e9a4b2;
+      --season-veil: rgba(255, 224, 204, .20);
+      --canopy-opacity: 1;
+      --snow-opacity: 0;
+      --sky-top: #ffc5a0;
+      --sky-mid: #f8d2b4;
+      --sky-bottom: #f6eddf;
+      --orb-glow: #fff0ca;
+      --orb-opacity: .85;
+      --star-opacity: 0;
+    }
+    body[data-season="spring"] { --accent: #498e72; --accent-dark: #31735b; --accent-light: #e1f3e7; --land-back: #bddab9; --land-front: #91b995; --foliage: #82b58a; --petal: #f5b2c8; --season-veil: rgba(255,220,229,.20); }
+    body[data-season="summer"] { --accent: #378e74; --accent-dark: #246f5d; --accent-light: #d8f3e3; --land-back: #a9c6ad; --land-front: #6ea98a; --foliage: #4d9863; --petal: #f8db8a; --season-veil: rgba(255,229,152,.20); }
+    body[data-season="autumn"] { --accent: #a26447; --accent-dark: #814e37; --accent-light: #f8e7d7; --land-back: #d5b99d; --land-front: #b9997b; --foliage: #d08954; --petal: #e0a05e; --season-veil: rgba(246,174,104,.16); }
+    body[data-season="winter"] { --accent: #50859a; --accent-dark: #38687c; --accent-light: #e1eff5; --land-back: #ccd9df; --land-front: #aec6ce; --foliage: #9cb1b6; --petal: #eaf6fc; --season-veil: rgba(200,233,250,.22); --canopy-opacity: .17; --snow-opacity: 1; }
+    body[data-phase="dawn"] { --sky-top: #e8acc0; --sky-mid: #fac9aa; --sky-bottom: #fff3d9; --orb-glow: #fff3bf; --orb-opacity: .78; --star-opacity: .1; }
+    body[data-phase="day"] { --sky-top: #85bcd9; --sky-mid: #c0e1e7; --sky-bottom: #f9f4df; --orb-glow: #fff3c7; --orb-opacity: .78; --star-opacity: 0; }
+    body[data-phase="dusk"] { --sky-top: #777eaa; --sky-mid: #dca3a5; --sky-bottom: #ffe0b4; --orb-glow: #ffdbaf; --orb-opacity: .65; --star-opacity: .25; }
+    body[data-phase="night"] { --sky-top: #1a3452; --sky-mid: #355578; --sky-bottom: #7696a5; --orb-glow: #f3f1e6; --orb-opacity: .83; --star-opacity: 1; }
 
-  :root {
-    --font-title: 'Merriweather', Georgia, serif;
-    --font-body: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    /* Paisaje decorativo independiente de los controles: nada intercepta pulsaciones. */
+    .scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 54%, var(--sky-bottom) 100%); transition: background 1.3s; }
+    .scene::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 15% 45%, var(--season-veil), transparent 54%), radial-gradient(ellipse at 85% 12%, rgba(255,255,255,.18), transparent 44%); }
+    .scene__stars { position: absolute; inset: 0 0 32% 0; opacity: var(--star-opacity); transition: opacity 1s; background-image: radial-gradient(1.4px 1.4px at 9% 16%,#fff 97%,transparent),radial-gradient(2px 2px at 18% 42%,#fff 97%,transparent),radial-gradient(1px 1px at 29% 12%,#fff 97%,transparent),radial-gradient(2px 2px at 38% 35%,#fff 97%,transparent),radial-gradient(1px 1px at 51% 15%,#fff 97%,transparent),radial-gradient(1.5px 1.5px at 66% 28%,#fff 97%,transparent),radial-gradient(1px 1px at 77% 9%,#fff 97%,transparent),radial-gradient(2px 2px at 87% 32%,#fff 97%,transparent),radial-gradient(1px 1px at 96% 14%,#fff 97%,transparent); }
+    .scene__sunmoon { position: absolute; top: 12%; right: max(7%, calc((100% - 1350px)/2)); width: clamp(86px, 12vw, 165px); aspect-ratio: 1; border-radius: 50%; opacity: var(--orb-opacity); background: var(--orb-glow); box-shadow: 0 0 55px 20px color-mix(in srgb, var(--orb-glow) 38%, transparent), 0 0 160px 60px color-mix(in srgb, var(--orb-glow) 18%, transparent); transition: background 1s,opacity 1s; }
+    body[data-phase="night"] .scene__sunmoon { width: clamp(68px, 10vw, 125px); top: 14%; background: #f1f4f2; box-shadow: 0 0 55px 10px rgba(232,241,246,.35),0 0 110px 34px rgba(225,238,245,.10); }
+    .scene__cloud { position: absolute; width: 250px; height: 65px; border-radius: 100px; background: rgba(255,255,255,.20); filter: blur(13px); }
+    .scene__cloud--left { top: 22%; left: -65px; transform: rotate(-7deg); }
+    .scene__cloud--right { top: 36%; right: -85px; transform: scale(.8) rotate(5deg); }
+    .scene__landscape { width: 100%; height: clamp(250px, 44vh, 430px); position: absolute; left: 0; bottom: -1px; }
+    .scene__hill-back { fill: var(--land-back); opacity: .67; }
+    .scene__hill-front { fill: var(--land-front); opacity: .72; }
+    .scene__trunk { fill: #755d55; opacity: .55; }
+    .scene__branch { fill: none; stroke: #755d55; stroke-width: 6; stroke-linecap: round; opacity: .59; }
+    .scene__leaf { fill: var(--foliage); opacity: var(--canopy-opacity); }
+    .scene__leaf.light { fill: var(--petal); opacity: calc(var(--canopy-opacity) * .62); }
+    .scene__snow { fill: #fff; opacity: var(--snow-opacity); }
+    .scene__particles { position: absolute; inset: 0; overflow: hidden; }
+    .scene__particles i { position: absolute; display: block; top: -30px; left: var(--x); width: 11px; height: 11px; background: var(--petal); opacity: .5; border-radius: 65% 0 65% 0; animation: float-down var(--duration) linear var(--delay) infinite; }
+    body[data-season="winter"] .scene__particles i { width: 7px; height: 7px; border-radius: 50%; background: white; opacity: .75; }
+    body[data-season="summer"] .scene__particles i { width: 5px; height: 5px; border-radius: 50%; opacity: .45; }
+    @keyframes float-down { from { transform: translate3d(0,-4vh,0) rotate(0deg); } to { transform: translate3d(45px,105vh,0) rotate(260deg); } }
 
-    --calm-mint: #9FE1CB;
-    --calm-mint-dark: #5DCAA5;
-    --calm-green: #1D9E75;
-    --calm-deep: #0F6E56;
-    --calm-cream: #FFF8EF;
-    --calm-peach: #FFE4D0;
-    --calm-lilac: #E9E2FF;
-    --calm-blue: #DDF2FF;
+    .app { min-height: 100vh; min-height: 100svh; padding: max(22px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); display: flex; justify-content: center; align-items: center; color: var(--ink); position: relative; isolation: isolate; }
+    .shell { width: min(100%, 950px); padding: clamp(16px, 3.6vw, 40px); border-radius: clamp(24px, 3.5vw, 40px); background: rgba(250,251,248,.35); box-shadow: 0 22px 100px rgba(26,53,51,.07),inset 0 0 0 1px rgba(255,255,255,.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    .hero-head { text-align: center; padding: 3px 8px 23px; }
+    .eyebrow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 9px; margin-bottom: 15px; }
+    .eyebrow__intro,.eyebrow__season { background: rgba(255,255,255,.78); border: 1px solid rgba(255,255,255,.8); border-radius: 30px; padding: 7px 12px; color: #3b6259; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .eyebrow__intro::before { content: "✦"; margin-right: 7px; color: var(--accent); }
+    .eyebrow__season { font-size: 11px; text-transform: none; letter-spacing: .025em; color: #435a56; font-weight: 700; }
+    .hero-head h1 { margin: 0; font-family: 'DM Sans', system-ui,sans-serif; font-size: clamp(27px, 4.7vw, 46px); letter-spacing: -.045em; font-weight: 700; line-height: 1.12; text-wrap: balance; }
+    .hero-head h1 em { color: var(--accent-dark); font-style: normal; }
+    .subtitle { max-width: 530px; margin: 12px auto 0; font-size: clamp(14px, 2.5vw, 16px); font-weight: 600; color: #4f6861; line-height: 1.55; text-wrap: pretty; }
+    .main-grid { display: grid; grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr); gap: 18px; align-items: stretch; }
+    .experience-panel, .details-panel { min-width: 0; border-radius: 27px; }
+    .experience-panel { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); min-height: 422px; padding: clamp(20px, 3.2vw, 30px); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .experience-panel::before { content:""; pointer-events: none; position: absolute; inset: -20% -40% 40%; border-radius: 50%; background: radial-gradient(ellipse, var(--accent-light), transparent 70%); opacity: .8; }
+    .panel-kicker { position: relative; z-index: 1; color: var(--accent-dark); font-size: 11px; text-transform: uppercase; letter-spacing: .17em; font-weight: 800; text-align: center; }
+    .orb-wrap { position: relative; display: grid; place-items: center; width: min(100%, 252px); height: 252px; margin: 5px auto 4px; }
+    .rings { position: absolute; inset: 0; pointer-events: none; }
+    .ring { border: 1px solid var(--accent); inset: 34px; border-radius: 50%; position: absolute; opacity: 0; }
+    .orb { width: 182px; height: 182px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.95); cursor: pointer; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; color: var(--accent-dark); background: radial-gradient(circle at 28% 18%, #fff 0%,rgba(255,255,255,.97) 13%,var(--accent-light) 62%,rgba(145,199,172,.57) 100%); box-shadow: inset 8px 10px 25px rgba(255,255,255,.85),inset -10px -10px 28px rgba(80,141,110,.14),0 17px 38px rgba(69,145,110,.20),0 0 0 11px rgba(211,234,220,.29); transition: transform .22s ease, box-shadow .22s ease; touch-action: manipulation; }
+    .orb:not(:disabled):hover { transform: scale(1.04); box-shadow: inset 8px 10px 25px rgba(255,255,255,.85),inset -10px -10px 28px rgba(80,141,110,.14),0 24px 44px rgba(69,145,110,.24),0 0 0 14px rgba(211,234,220,.34); }
+    .orb:not(:disabled):active { transform: scale(.97); }
+    .orb:disabled { cursor: default; opacity: 1; }
+    .orb-icon { font-size: 32px; line-height: 1; }
+    .orb-inner { font-size: 17px; font-weight: 800; letter-spacing: -.025em; text-align: center; line-height: 1.28; }
+    .scanning .orb { animation: orb-breathe 1.65s ease-in-out infinite; }
+    .scanning .ring:nth-child(1) { animation: ring-out 2.1s ease-out 0s infinite; }
+    .scanning .ring:nth-child(2) { animation: ring-out 2.1s ease-out .7s infinite; }
+    .scanning .ring:nth-child(3) { animation: ring-out 2.1s ease-out 1.4s infinite; }
+    @keyframes ring-out { 0% { inset: 34px; opacity: .7; } 100% { inset: 0; opacity: 0; } }
+    @keyframes orb-breathe { 0%,100% { transform: scale(.97); } 50% { transform: scale(1.045); } }
+    .orb-caption { position: relative; text-align: center; margin: 0 0 14px; color: var(--soft-ink); font-size: 13px; line-height: 1.5; font-weight: 700; }
+    .bar-section { width: 100%; display: none; margin-top: auto; padding-top: 10px; position: relative; }
+    .bar-section.visible { display: block; }
+    .bar-label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 9px; }
+    .bar-label { color: var(--soft-ink); font-size: 13px; font-weight: 800; }
+    .bar-pct { color: var(--accent-dark); font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .bar-track { background: #e9eeea; border: 1px solid rgba(97,142,115,.12); width: 100%; height: 14px; border-radius: 999px; overflow: hidden; }
+    .bar-fill { width: 0; height: 100%; background: linear-gradient(90deg,var(--accent),#8bc8a4); border-radius: inherit; }
+    .bar-fill.complete { background: linear-gradient(90deg,var(--accent),var(--accent-dark)); }
+    .details-panel { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); padding: clamp(20px, 3vw, 30px); display: flex; flex-direction: column; justify-content: center; }
+    .welcome-card { text-align: center; padding: 20px 10px; }
+    .welcome-doodle { width: 98px; height: 98px; display: grid; place-items: center; border-radius: 34px; background: var(--accent-light); margin: 0 auto 24px; font-size: 46px; transform: rotate(-7deg); }
+    .welcome-card h2 { font-family: 'DM Sans',system-ui,sans-serif; font-size: clamp(21px, 3vw, 27px); letter-spacing: -.035em; margin: 0 0 12px; }
+    .welcome-card p { font-size: 14.5px; color: var(--soft-ink); line-height: 1.7; margin: 0 auto; max-width: 300px; }
+    .welcome-tip { display: inline-flex; align-items: center; gap: 7px; margin-top: 26px; color: var(--accent-dark); font-size: 12px; font-weight: 800; background: var(--accent-light); padding: 8px 14px; border-radius: 40px; }
+    .result-card,.task-section,.complete-banner,.reset-btn { display: none; }
+    .result-card.visible,.task-section.visible,.complete-banner.visible { display: block; }
+    .reset-btn.visible { display: inline-flex; }
+    .result-card { text-align: center; padding: 3px 3px 19px; border-bottom: 1px solid rgba(52,107,84,.12); }
+    .result-emoji { display: block; font-size: 37px; margin-bottom: 8px; }
+    .result-msg { font-family: 'DM Sans',system-ui,sans-serif; margin: 0 0 9px; font-size: clamp(20px, 2.4vw, 24px); font-weight: 700; letter-spacing: -.035em; line-height: 1.3; }
+    .result-sub { color: var(--soft-ink); font-size: 13.5px; line-height: 1.5; margin: 0; }
+    .task-section { padding-top: 19px; }
+    .task-heading { text-align: center; margin: 0 0 14px; font-size: 13px; font-weight: 800; line-height: 1.5; color: var(--accent-dark); }
+    #taskList { display: grid; gap: 9px; }
+    .task-item { display: flex; align-items: center; width: 100%; min-height: 55px; padding: 11px 13px; gap: 11px; border-radius: 15px; background: #fbfdfb; border: 1px solid #e1eae3; color: var(--ink); text-align: left; font-weight: 700; font-size: 13.5px; cursor: pointer; transition: background .18s, border-color .18s, transform .18s; touch-action: manipulation; }
+    .task-item:hover:not(:disabled) { transform: translateY(-1px); background: var(--accent-light); border-color: var(--accent); }
+    .task-item:disabled { cursor: default; }
+    .task-item.done { border-color: var(--accent); background: var(--accent-light); }
+    .task-icon { font-size: 23px; flex-shrink: 0; }
+    .task-text { min-width: 0; flex: 1; line-height: 1.35; }
+    .task-check { display: grid; place-items: center; width: 23px; height: 23px; border: 1.5px solid #bed4c5; border-radius: 50%; color: transparent; font-size: 13px; flex-shrink: 0; }
+    .task-item.done .task-check { background: var(--accent); color: white; border-color: var(--accent); }
+    .task-item:disabled:not(.done) { opacity: .52; }
+    .complete-banner { text-align: center; background: var(--accent-light); border-radius: 18px; margin-top: 16px; padding: 17px 16px; border: 1px solid rgba(52,107,84,.1); }
+    .complete-banner p { margin: 0; }
+    .complete-banner p:first-child { font-size: 30px; margin-bottom: 4px; }
+    .complete-banner p:last-child { font-size: 15px; font-weight: 800; color: var(--accent-dark); line-height: 1.45; }
+    .reset-btn { margin: 17px auto 0; justify-content: center; align-items: center; min-height: 46px; border-radius: 40px; padding: 10px 21px; border: 1.5px solid var(--accent); color: var(--accent-dark); background: transparent; font-size: 13px; font-weight: 800; cursor: pointer; transition: background .2s,transform .2s; }
+    .reset-btn:hover { background: var(--accent-light); transform: translateY(-1px); }
+    .footer-note { text-align: center; margin: 22px 0 1px; font-size: 12px; color: #385b54; font-weight: 800; text-shadow: 0 1px 12px rgba(255,255,255,.85); }
 
-    --text-main: #29433B;
-    --text-soft: #6B8078;
-    --text-muted: #8A9A94;
+    @media (max-width: 720px) {
+      .app { align-items: flex-start; padding-top: max(15px, env(safe-area-inset-top)); }
+      .shell { width: min(100%, 510px); margin: 0 auto; padding: clamp(13px,4vw,20px); border-radius: 25px; }
+      .hero-head { padding: 0 2px 16px; }
+      .eyebrow { margin-bottom: 12px; gap: 6px; }
+      .eyebrow__intro,.eyebrow__season { font-size: 10px; padding: 6px 10px; }
+      .hero-head h1 { font-size: clamp(27px,7.3vw,38px); }
+      .subtitle { margin-top: 8px; font-size: 13.5px; }
+      .main-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
+      .experience-panel,.details-panel { border-radius: 22px; }
+      .experience-panel { min-height: 0; padding: 18px 18px 19px; }
+      .orb-wrap { height: 203px; width: 210px; margin: -3px auto; }
+      .orb { width: 154px; height: 154px; }
+      .ring { inset: 28px; }
+      .orb-icon { font-size: 29px; }
+      .orb-inner { font-size: 15px; }
+      .orb-caption { font-size: 12px; margin-bottom: 2px; }
+      .bar-section { margin-top: 8px; padding-top: 5px; }
+      .details-panel { padding: 19px; }
+      .welcome-card { padding: 4px 0; }
+      .welcome-doodle { display: none; }
+      .welcome-card h2 { font-size: 19px; margin-bottom: 6px; }
+      .welcome-card p { font-size: 13px; line-height: 1.55; }
+      .welcome-tip { margin-top: 11px; }
+      .footer-note { margin-top: 16px; }
+    }
+    @media (max-width: 360px) {
+      .app { padding-inline: max(9px, env(safe-area-inset-left)); }
+      .shell { padding: 10px; }
+      .hero-head h1 { font-size: 25px; }
+      .experience-panel { padding: 14px; }
+      .details-panel { padding: 16px 14px; }
+      .eyebrow { gap: 5px; }
+      .eyebrow__intro,.eyebrow__season { letter-spacing: 0; }
+      .task-item { padding: 10px; font-size: 13px; }
+    }
+    @media (max-height: 640px) and (min-width: 721px) {
+      .app { align-items: flex-start; }
+      .experience-panel { min-height: 350px; }
+      .orb-wrap { height: 205px; }
+      .orb { width: 155px; height: 155px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body data-season="autumn" data-phase="dusk">
+  <div class="scene" aria-hidden="true">
+    <div class="scene__stars"></div>
+    <div class="scene__sunmoon"></div>
+    <div class="scene__cloud scene__cloud--left"></div>
+    <div class="scene__cloud scene__cloud--right"></div>
+    <div class="scene__particles">
+      <i style="--x:8%;--duration:22s;--delay:-14s"></i><i style="--x:19%;--duration:28s;--delay:-20s"></i>
+      <i style="--x:30%;--duration:25s;--delay:-9s"></i><i style="--x:42%;--duration:23s;--delay:-17s"></i>
+      <i style="--x:53%;--duration:29s;--delay:-7s"></i><i style="--x:66%;--duration:26s;--delay:-24s"></i>
+      <i style="--x:77%;--duration:30s;--delay:-16s"></i><i style="--x:92%;--duration:24s;--delay:-5s"></i>
+    </div>
+    <svg class="scene__landscape" viewBox="0 0 1440 450" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <path class="scene__hill-back" d="M0 236 C220 130 345 220 530 191 S920 93 1110 175 S1317 155 1440 194 V450 H0Z"/>
+      <path class="scene__hill-front" d="M0 318 C260 247 400 345 640 277 S1000 250 1190 292 S1365 270 1440 261 V450 H0Z"/>
+      <g transform="translate(105 275)"><path class="scene__trunk" d="M-9 99 L-8-8 L8-8 L10 99 Z"/><path class="scene__branch" d="M0 52 L-37 0 M0 33 L32 -20"/><circle class="scene__leaf" cx="-31" cy="-9" r="49"/><circle class="scene__leaf" cx="33" cy="-24" r="57"/><circle class="scene__leaf light" cx="-6" cy="-44" r="44"/></g>
+      <g transform="translate(1290 281) scale(1.12)"><path class="scene__trunk" d="M-9 103 L-9-11 L9-11 L10 103 Z"/><path class="scene__branch" d="M0 53 L-40-4 M0 31 L39 -21"/><circle class="scene__leaf" cx="-33" cy="-9" r="53"/><circle class="scene__leaf" cx="37" cy="-15" r="56"/><circle class="scene__leaf light" cx="0" cy="-45" r="45"/></g>
+      <g transform="translate(375 337) scale(.63)"><path class="scene__trunk" d="M-10 92 L-10-12 L10-12 L11 92Z"/><path class="scene__branch" d="M0 33 L-35 -10 M0 20 L34 -28"/><circle class="scene__leaf" cx="-26" cy="-25" r="45"/><circle class="scene__leaf" cx="27" cy="-23" r="48"/><circle class="scene__leaf light" cx="0" cy="-47" r="38"/></g>
+      <g transform="translate(1015 336) scale(.72)"><path class="scene__trunk" d="M-9 96 L-8-12 L9-12 L10 96Z"/><path class="scene__branch" d="M0 29 L-29 -13 M0 20 L30-24"/><circle class="scene__leaf" cx="-26" cy="-23" r="45"/><circle class="scene__leaf" cx="30" cy="-20" r="46"/><circle class="scene__leaf light" cx="0" cy="-46" r="36"/></g>
+      <path class="scene__snow" d="M0 345 C260 300 400 370 640 302 S1000 286 1190 320 S1365 302 1440 287 L1440 450 L0 450Z" opacity=".7"/>
+    </svg>
+  </div>
 
-    --glass-bg: rgba(255, 255, 255, 0.62);
-    --glass-bg-strong: rgba(255, 255, 255, 0.78);
-    --glass-border: rgba(255, 255, 255, 0.75);
-    --soft-shadow: 0 18px 45px rgba(86, 125, 113, 0.12);
-  }
+  <div class="app">
+    <main class="shell">
+      <header class="hero-head">
+        <div class="eyebrow"><span class="eyebrow__intro">Un momento para ti</span><span class="eyebrow__season" id="seasonLabel">🍂 Otoño · 🌇 Atardecer</span></div>
+        <h1>¿Cómo está tu <em>energía</em> hoy?</h1>
+        <p class="subtitle">A veces, un pequeño gesto es todo lo que necesitamos para sentirnos mejor.</p>
+      </header>
 
-  body {
-    min-height: 100vh;
-    background:
-      radial-gradient(circle at 18% 16%, rgba(159, 225, 203, 0.45), transparent 28%),
-      radial-gradient(circle at 82% 18%, rgba(233, 226, 255, 0.55), transparent 30%),
-      radial-gradient(circle at 50% 86%, rgba(255, 228, 208, 0.55), transparent 34%),
-      linear-gradient(145deg, var(--calm-cream) 0%, var(--calm-blue) 48%, #F3FFF9 100%);
-    background-attachment: fixed;
-  }
+      <div class="main-grid">
+        <section class="experience-panel" aria-label="Medidor de energía">
+          <span class="panel-kicker">Tu espacio de calma</span>
+          <div class="orb-wrap" id="orbWrap">
+            <div class="rings" aria-hidden="true"><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+            <button class="orb" id="orb" type="button" aria-label="Comenzar a medir mi energía">
+              <span class="orb-icon" id="orbIcon" aria-hidden="true">✨</span>
+              <span class="orb-inner" id="orbText">Tócame para<br>comenzar</span>
+            </button>
+          </div>
+          <p class="orb-caption" id="orbCaption">Respira hondo. Este ratito es solo tuyo.</p>
+          <div class="bar-section" id="barSection">
+            <div class="bar-label-row"><span class="bar-label">Tu energía vital</span><span class="bar-pct" id="barPct">0%</span></div>
+            <div class="bar-track" id="barTrack" role="progressbar" aria-label="Nivel de energía" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar-fill" id="barFill"></div></div>
+          </div>
+        </section>
 
-  .app {
-    font-family: var(--font-body);
-    min-height: 100vh;
-    padding: 2rem 1rem 3rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-    position: relative;
-    overflow: hidden;
-    color: var(--text-main);
-    letter-spacing: 0.01em;
-  }
+        <section class="details-panel" aria-label="Resultado y pequeños gestos de bienestar">
+          <div class="welcome-card" id="welcomeCard">
+            <div class="welcome-doodle" aria-hidden="true">🌱</div>
+            <h2>Un instante para reconectar</h2>
+            <p>No se trata de hacerlo todo. Solo de regalarte un momento de atención y cariño.</p>
+            <span class="welcome-tip">♡ Sin prisas, a tu ritmo</span>
+          </div>
 
-  .app::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background:
-      linear-gradient(rgba(255,255,255,0.28) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.22) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(circle at center, black 0%, transparent 78%);
-    opacity: 0.24;
-  }
+          <div class="result-card" id="resultCard">
+            <span class="result-emoji" id="resultEmoji" aria-hidden="true">🌿</span>
+            <h2 class="result-msg" id="resultMsg">Tu energía está casi completa</h2>
+            <p class="result-sub" id="resultSub">Solo te falta una pequeña chispa</p>
+          </div>
+          <div class="task-section" id="taskSection">
+            <h3 class="task-heading">Para llegar al 100%, elige uno de estos pequeños gestos 💛</h3>
+            <div id="taskList"></div>
+          </div>
+          <div class="complete-banner" id="completeBanner" role="status" aria-live="polite">
+            <p aria-hidden="true">🌟</p><p>¡Energía al 100%! Hoy estás brillando bonito ✨</p>
+          </div>
+          <button class="reset-btn" id="resetBtn" type="button">↻ &nbsp; Volver a medir</button>
+        </section>
+      </div>
+      <p class="footer-note">✦ Una pausa bonita en cualquier momento del día ✦</p>
+      <span id="announcement" class="sr-only" role="status" aria-live="polite"></span>
+    </main>
+  </div>
+  <noscript><p style="padding:1rem;text-align:center;background:white;color:#233">Esta página necesita JavaScript activado para utilizar el medidor de energía y adaptar el paisaje a la hora.</p></noscript>
+  <script>
+    'use strict';
 
-  .app::after {
-    content: "";
-    position: fixed;
-    width: 420px;
-    height: 420px;
-    left: 50%;
-    top: 52%;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.42), transparent 67%);
-    pointer-events: none;
-    filter: blur(6px);
-    opacity: 0.8;
-  }
+    // Actividades y frases originales: se preservan la selección de 4 gestos,
+    // el nivel inicial aleatorio (72–83 %) y la subida al 100 % al elegir uno.
+    const tasks = [
+      { icon: '💋', text: 'Dale un beso a alguien especial' },
+      { icon: '🐶', text: 'Acaricia o abraza a tu perrete' },
+      { icon: '🌅', text: 'Haz una foto al atardecer o al amanecer' },
+      { icon: '🌸', text: 'Huele una flor o una planta aromática' },
+      { icon: '🐦', text: 'Escucha cantar a un pajarito' },
+      { icon: '🍵', text: 'Prepárate una infusión calentita' },
+      { icon: '🌙', text: 'Respira profundo mirando el cielo' },
+      { icon: '📖', text: 'Lee unas páginas de algo que te guste' },
+      { icon: '🚶', text: 'Da un paseo de cinco minutos sin el móvil' },
+      { icon: '🤗', text: 'Manda un mensaje cariñoso a alguien' }
+    ];
+    const messages = [
+      ['🌿', 'Tu energía está muy alta', 'Solo te falta una pequeña chispa para brillar del todo'],
+      ['🌻', 'Qué bonita energía llevas hoy', 'Estás muy cerca de sentirte en plenitud'],
+      ['🍃', 'Tu energía fluye con calma', 'Un pequeño gesto de amor y estarás al 100%'],
+      ['🌷', 'Tu interior está en paz', 'Con un momento de presencia, lo completarás']
+    ];
+    const $ = id => document.getElementById(id);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let scanning = false;
+    let completed = false;
+    let finalPct = 0;
+    let frameId = null;
+    let animationGeneration = 0;
 
-  .title,
-  .subtitle,
-  .orb-wrap,
-  .bar-section,
-  .result-card,
-  .task-section,
-  .complete-banner,
-  .reset-btn {
-    position: relative;
-    z-index: 2;
-  }
+    const seasons = [
+      { key: 'winter', name: 'Invierno', icon: '❄️', dawn: 8, day: 10, dusk: 17, night: 20 },
+      { key: 'spring', name: 'Primavera', icon: '🌸', dawn: 6, day: 9, dusk: 19, night: 22 },
+      { key: 'summer', name: 'Verano', icon: '☀️', dawn: 5, day: 8, dusk: 20, night: 23 },
+      { key: 'autumn', name: 'Otoño', icon: '🍂', dawn: 7, day: 10, dusk: 18, night: 21 }
+    ];
+    const phases = {
+      dawn: { name: 'Amanecer', icon: '🌄', color: '#e8acc0' },
+      day: { name: 'Día', icon: '☀️', color: '#85bcd9' },
+      dusk: { name: 'Atardecer', icon: '🌇', color: '#777eaa' },
+      night: { name: 'Noche', icon: '🌙', color: '#1a3452' }
+    };
 
-  .title {
-    font-family: var(--font-title);
-    font-size: clamp(23px, 5vw, 30px);
-    font-weight: 300;
-    color: var(--text-main);
-    text-align: center;
-    margin-bottom: 8px;
-    letter-spacing: 0.01em;
-    line-height: 1.25;
-    text-shadow: 0 1px 12px rgba(255,255,255,0.8);
-  }
-
-  .subtitle {
-    font-family: var(--font-body);
-    font-size: 14.5px;
-    color: var(--text-soft);
-    text-align: center;
-    margin-bottom: 2.1rem;
-    font-weight: 400;
-    letter-spacing: 0.03em;
-  }
-
-  .orb-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 2rem;
-  }
-
-  .orb {
-    width: 148px;
-    height: 148px;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 35% 25%, rgba(255,255,255,0.95), rgba(255,255,255,0.42) 38%, rgba(159,225,203,0.28) 100%);
-    border: 2px solid rgba(159, 225, 203, 0.95);
-    box-shadow:
-      0 18px 45px rgba(93, 202, 165, 0.20),
-      inset 0 0 28px rgba(255,255,255,0.65);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: transform 0.2s, border-color 0.3s, box-shadow 0.3s;
-    position: relative;
-    overflow: hidden;
-    backdrop-filter: blur(10px);
-  }
-
-  .orb:hover {
-    transform: scale(1.04);
-    border-color: #5DCAA5;
-    box-shadow:
-      0 22px 55px rgba(93, 202, 165, 0.28),
-      inset 0 0 32px rgba(255,255,255,0.75);
-  }
-
-  .orb:active { transform: scale(0.97); }
-
-  .orb-inner {
-    font-family: var(--font-body);
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-soft);
-    text-align: center;
-    line-height: 1.5;
-    padding: 0 16px;
-    pointer-events: none;
-    z-index: 2;
-    position: relative;
-    letter-spacing: 0.025em;
-  }
-
-  .orb-pulse {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 50%, #9FE1CB33, transparent 70%);
-    animation: none;
-  }
-
-  @keyframes pulse-scan {
-    0% { transform: scale(0.85); opacity: 0.5; }
-    50% { transform: scale(1.08); opacity: 1; }
-    100% { transform: scale(0.85); opacity: 0.5; }
-  }
-
-  .scanning .orb-pulse { animation: pulse-scan 1.4s ease-in-out infinite; }
-  .scanning .orb { border-color: #1D9E75; }
-
-  .rings {
-    position: absolute;
-    inset: -20px;
-    pointer-events: none;
-  }
-
-  .ring {
-    position: absolute;
-    border-radius: 50%;
-    border: 1px solid rgba(159, 225, 203, 0.85);
-    opacity: 0;
-    inset: 20px;
-  }
-
-  .scanning .ring:nth-child(1) { animation: ring-out 2s ease-out 0s infinite; }
-  .scanning .ring:nth-child(2) { animation: ring-out 2s ease-out 0.5s infinite; }
-  .scanning .ring:nth-child(3) { animation: ring-out 2s ease-out 1s infinite; }
-
-  @keyframes ring-out {
-    0% { inset: 20px; opacity: 0.7; }
-    100% { inset: -20px; opacity: 0; }
-  }
-
-  .bar-section {
-    width: 100%;
-    max-width: 380px;
-    margin-bottom: 1.5rem;
-    display: none;
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    border-radius: 22px;
-    padding: 1rem;
-    box-shadow: var(--soft-shadow);
-    backdrop-filter: blur(14px);
-  }
-
-  .bar-section.visible { display: block; }
-
-  .bar-label-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 8px;
-  }
-
-  .bar-label {
-    font-size: 13.5px;
-    color: var(--text-soft);
-    font-weight: 600;
-    letter-spacing: 0.025em;
-  }
-
-  .bar-pct {
-    font-family: var(--font-title);
-    font-size: 22px;
-    font-weight: 400;
-    color: var(--text-main);
-    letter-spacing: 0;
-  }
-
-  .bar-track {
-    height: 18px;
-    background: rgba(255, 255, 255, 0.55);
-    border-radius: 100px;
-    overflow: hidden;
-    border: 0.5px solid rgba(159, 225, 203, 0.45);
-  }
-
-  .bar-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #5DCAA5, #1D9E75);
-    border-radius: 100px;
-    transition: width 0.25s ease-out;
-  }
-
-  .bar-fill.complete {
-    background: linear-gradient(90deg, #5DCAA5, #0F6E56);
-  }
-
-  .result-card {
-    width: 100%;
-    max-width: 380px;
-    background: var(--glass-bg-strong);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--border-radius-lg, 22px);
-    padding: 1.25rem 1.5rem;
-    display: none;
-    margin-bottom: 1.5rem;
-    box-shadow: var(--soft-shadow);
-    backdrop-filter: blur(16px);
-  }
-
-  .result-card.visible { display: block; }
-
-  .result-emoji {
-    font-size: 32px;
-    margin-bottom: 8px;
-    display: block;
-    text-align: center;
-  }
-
-  .result-msg {
-    font-family: var(--font-title);
-    font-size: 17px;
-    color: var(--text-main);
-    font-weight: 300;
-    text-align: center;
-    margin-bottom: 7px;
-    line-height: 1.4;
-  }
-
-  .result-sub {
-    font-family: var(--font-body);
-    font-size: 13.5px;
-    color: var(--text-soft);
-    text-align: center;
-    line-height: 1.5;
-    font-weight: 400;
-  }
-
-  .task-section {
-    width: 100%;
-    max-width: 380px;
-    display: none;
-  }
-
-  .task-section.visible { display: block; }
-
-  .task-heading {
-    font-family: var(--font-body);
-    font-size: 13.5px;
-    color: var(--text-soft);
-    font-weight: 600;
-    margin-bottom: 10px;
-    text-align: center;
-    line-height: 1.45;
-    text-shadow: 0 1px 10px rgba(255,255,255,0.7);
-  }
-
-  .task-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 11px 15px;
-    background: var(--glass-bg-strong);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--border-radius-md, 16px);
-    cursor: pointer;
-    margin-bottom: 8px;
-    transition: background 0.15s, border-color 0.15s, opacity 0.3s, transform 0.15s;
-    font-family: var(--font-body);
-    font-size: 14.5px;
-    font-weight: 500;
-    color: var(--text-main);
-    box-shadow: 0 10px 26px rgba(86, 125, 113, 0.08);
-    backdrop-filter: blur(14px);
-  }
-
-  .task-item:hover {
-    background: rgba(255, 255, 255, 0.9);
-    border-color: rgba(93, 202, 165, 0.55);
-    transform: translateY(-1px);
-  }
-
-  .task-item.done {
-    opacity: 0.45;
-    pointer-events: none;
-    text-decoration: line-through;
-    color: var(--text-muted);
-  }
-
-  .task-icon { font-size: 20px; flex-shrink: 0; }
-
-  .task-text {
-    flex: 1;
-    line-height: 1.45;
-  }
-
-  .task-check {
-    font-size: 16px;
-    color: #1D9E75;
-    opacity: 0;
-    flex-shrink: 0;
-    transition: opacity 0.3s;
-    font-weight: 700;
-  }
-
-  .task-item.done .task-check { opacity: 1; }
-
-  .complete-banner {
-    width: 100%;
-    max-width: 380px;
-    background: var(--glass-bg-strong);
-    border: 1px solid rgba(159, 225, 203, 0.95);
-    border-radius: var(--border-radius-lg, 22px);
-    padding: 1.25rem;
-    text-align: center;
-    display: none;
-    margin-top: 1rem;
-    box-shadow: var(--soft-shadow);
-    backdrop-filter: blur(16px);
-  }
-
-  .complete-banner.visible { display: block; }
-
-  .complete-banner p:first-child {
-    font-size: 26px;
-    margin-bottom: 6px;
-  }
-
-  .complete-banner p:last-child {
-    font-family: var(--font-title);
-    font-size: 16px;
-    color: var(--text-main);
-    font-weight: 300;
-    line-height: 1.45;
-  }
-
-  .reset-btn {
-    margin-top: 1.5rem;
-    background: rgba(255, 255, 255, 0.58);
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    border-radius: var(--border-radius-md, 16px);
-    padding: 8px 20px;
-    font-family: var(--font-body);
-    font-size: 13.5px;
-    font-weight: 600;
-    letter-spacing: 0.025em;
-    color: var(--text-soft);
-    cursor: pointer;
-    transition: background 0.15s, transform 0.15s;
-    display: none;
-    backdrop-filter: blur(14px);
-    box-shadow: 0 10px 26px rgba(86, 125, 113, 0.08);
-  }
-
-  .reset-btn:hover {
-    background: rgba(255, 255, 255, 0.86);
-    transform: translateY(-1px);
-  }
-
-  .reset-btn.visible { display: inline-block; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .orb,
-    .task-item,
-    .reset-btn,
-    .bar-fill {
-      transition: none;
+    function setThemeAt(date = new Date()) {
+      // Estaciones meteorológicas: dic–feb, mar–may, jun–ago, sep–nov.
+      // El reloj y la fecha se toman del dispositivo de quien visita la web.
+      const month = date.getMonth();
+      const season = seasons[month === 11 || month <= 1 ? 0 : month <= 4 ? 1 : month <= 7 ? 2 : 3];
+      const time = date.getHours() + date.getMinutes() / 60;
+      let phase = 'night';
+      if (time >= season.dawn && time < season.day) phase = 'dawn';
+      else if (time >= season.day && time < season.dusk) phase = 'day';
+      else if (time >= season.dusk && time < season.night) phase = 'dusk';
+      document.body.dataset.season = season.key;
+      document.body.dataset.phase = phase;
+      $('seasonLabel').textContent = `${season.icon} ${season.name} · ${phases[phase].icon} ${phases[phase].name}`;
+      $('browserThemeColor').setAttribute('content', phases[phase].color);
     }
 
-    .scanning .orb-pulse,
-    .scanning .ring:nth-child(1),
-    .scanning .ring:nth-child(2),
-    .scanning .ring:nth-child(3) {
-      animation: none;
+    function announce(text) { $('announcement').textContent = text; }
+    function setProgress(pct) {
+      const value = Math.max(0, Math.min(100, Math.round(pct)));
+      $('barFill').style.width = `${value}%`;
+      $('barPct').textContent = `${value}%`;
+      $('barTrack').setAttribute('aria-valuenow', String(value));
     }
-  }
-</style>
-
-<div class="app">
-  <h2 class="sr-only">Medidor de estado de ánimo interactivo</h2>
-
-  <p class="title">¿Cómo está tu energía hoy?</p>
-  <p class="subtitle">Toca el orbe y deja que respire contigo</p>
-
-  <div class="orb-wrap" id="orbWrap">
-    <div class="rings">
-      <div class="ring"></div>
-      <div class="ring"></div>
-      <div class="ring"></div>
-    </div>
-
-    <div class="orb" id="orb" onclick="startScan()">
-      <div class="orb-pulse"></div>
-      <div class="orb-inner" id="orbText">Tócame<br>✨</div>
-    </div>
-  </div>
-
-  <div class="bar-section" id="barSection">
-    <div class="bar-label-row">
-      <span class="bar-label">Tu energía vital</span>
-      <span class="bar-pct" id="barPct">0%</span>
-    </div>
-    <div class="bar-track">
-      <div class="bar-fill" id="barFill"></div>
-    </div>
-  </div>
-
-  <div class="result-card" id="resultCard">
-    <span class="result-emoji" id="resultEmoji">🌿</span>
-    <p class="result-msg" id="resultMsg">Tu energía está casi completa</p>
-    <p class="result-sub" id="resultSub">Solo te falta una pequeña chispa</p>
-  </div>
-
-  <div class="task-section" id="taskSection">
-    <p class="task-heading">Para llegar al 100%, regálate una de estas cositas 💛</p>
-    <div id="taskList"></div>
-  </div>
-
-  <div class="complete-banner" id="completeBanner">
-    <p>🌟</p>
-    <p>¡Energía al 100%! Hoy estás brillando bonito ✨</p>
-  </div>
-
-  <button class="reset-btn" id="resetBtn" onclick="resetAll()">Volver a medir</button>
-</div>
-
-<script>
-const tasks = [
-  { icon: "💋", text: "Dale un beso a alguien especial" },
-  { icon: "🐶", text: "Acaricia o abraza a tu perrete" },
-  { icon: "🌅", text: "Haz una foto al atardecer o al amanecer" },
-  { icon: "🌸", text: "Huele una flor o una planta aromática" },
-  { icon: "🐦", text: "Escucha cantar a un pajarito" },
-  { icon: "🍵", text: "Prepárate una infusión calentita" },
-  { icon: "🌙", text: "Respira profundo mirando el cielo" },
-  { icon: "📖", text: "Lee unas páginas de algo que te guste" },
-  { icon: "🚶", text: "Da un paseo de cinco minutos sin el móvil" },
-  { icon: "🤗", text: "Manda un mensaje cariñoso a alguien" }
-];
-
-const messages = [
-  ["🌿", "Tu energía está muy alta", "Solo te falta una pequeña chispa para brillar del todo"],
-  ["🌻", "Qué bonita energía llevas hoy", "Estás muy cerca de sentirte en plenitud"],
-  ["🍃", "Tu energía fluye con calma", "Un pequeño gesto de amor y estarás al 100%"],
-  ["🌷", "Tu interior está en paz", "Con un momento de presencia, lo completarás"]
-];
-
-let scanning = false;
-let finalPct = 0;
-let completed = false;
-
-function startScan() {
-  if (scanning || completed) return;
-
-  scanning = true;
-
-  const orb = document.getElementById('orb');
-  const orbWrap = document.getElementById('orbWrap');
-
-  orb.onclick = null;
-  orbWrap.classList.add('scanning');
-
-  document.getElementById('orbText').innerHTML = 'Captando<br>tu energía...';
-  document.getElementById('barSection').classList.add('visible');
-
-  finalPct = Math.floor(Math.random() * 12) + 72;
-  let current = 0;
-
-  function animateFill() {
-    if (current < finalPct) {
-      current += Math.random() < 0.3 ? Math.floor(Math.random() * 3) + 1 : 1;
-
-      if (current > finalPct) {
-        current = finalPct;
+    function stopAnimation() {
+      animationGeneration++;
+      if (frameId !== null) cancelAnimationFrame(frameId);
+      frameId = null;
+    }
+    function animateProgress(from, to, duration, done) {
+      stopAnimation();
+      const generation = animationGeneration;
+      if (reducedMotion.matches) { setProgress(to); done(); return; }
+      let start = null;
+      function step(timestamp) {
+        if (generation !== animationGeneration) return;
+        if (start === null) start = timestamp;
+        const fraction = Math.min(1, (timestamp - start) / duration);
+        const ease = 1 - Math.pow(1 - fraction, 2.2);
+        setProgress(from + (to - from) * ease);
+        if (fraction < 1) frameId = requestAnimationFrame(step);
+        else { frameId = null; done(); }
       }
-
-      document.getElementById('barFill').style.width = current + '%';
-      document.getElementById('barPct').textContent = current + '%';
-
-      const delay = current < finalPct * 0.6 ? 40 : current < finalPct * 0.88 ? 70 : 120;
-
-      setTimeout(animateFill, delay);
-    } else {
-      orbWrap.classList.remove('scanning');
-      document.getElementById('orbText').innerHTML = finalPct + '%<br>🌿';
-      showResult();
+      frameId = requestAnimationFrame(step);
     }
-  }
-
-  setTimeout(animateFill, 800);
-}
-
-function showResult() {
-  const msg = messages[Math.floor(Math.random() * messages.length)];
-
-  document.getElementById('resultEmoji').textContent = msg[0];
-  document.getElementById('resultMsg').textContent = msg[1];
-  document.getElementById('resultSub').textContent = msg[2] + ' · ' + finalPct + '% de energía';
-
-  document.getElementById('resultCard').classList.add('visible');
-
-  const shuffled = [...tasks].sort(() => Math.random() - 0.5).slice(0, 4);
-  const list = document.getElementById('taskList');
-
-  list.innerHTML = '';
-
-  shuffled.forEach((t, i) => {
-    const div = document.createElement('div');
-    div.className = 'task-item';
-    div.dataset.idx = i;
-    div.innerHTML = `<span class="task-icon">${t.icon}</span><span class="task-text">${t.text}</span><span class="task-check">✓</span>`;
-    div.onclick = () => completeTask(div);
-    list.appendChild(div);
-  });
-
-  document.getElementById('taskSection').classList.add('visible');
-  document.getElementById('resetBtn').classList.add('visible');
-}
-
-function completeTask(el) {
-  if (completed) return;
-
-  completed = true;
-  el.classList.add('done');
-
-  document.querySelectorAll('.task-item').forEach(t => {
-    t.style.pointerEvents = 'none';
-  });
-
-  let current = finalPct;
-
-  function fillToHundred() {
-    if (current < 100) {
-      current = Math.min(100, current + 1);
-
-      document.getElementById('barFill').style.width = current + '%';
-      document.getElementById('barPct').textContent = current + '%';
-
-      if (current === 100) {
-        document.getElementById('barFill').classList.add('complete');
+    function startScan() {
+      if (scanning || completed) return;
+      scanning = true;
+      $('orb').disabled = true;
+      $('orbWrap').classList.add('scanning');
+      $('orbText').textContent = 'Captando tu energía…';
+      $('orbIcon').textContent = '🌿';
+      $('orbCaption').textContent = 'Inspira… espira… estás aquí.';
+      $('barSection').classList.add('visible');
+      finalPct = Math.floor(Math.random() * 12) + 72;
+      announce('Midiendo tu energía.');
+      animateProgress(0, finalPct, 2900, () => {
+        scanning = false;
+        $('orbWrap').classList.remove('scanning');
+        $('orbText').textContent = `${finalPct}% de energía`;
+        $('orbCaption').textContent = '¡Ya está! Descubre tu pequeño gesto de hoy.';
+        showResult();
+      });
+    }
+    function pickTasks(count) {
+      const pool = tasks.slice();
+      // Fisher-Yates parcial: selección de actividades sin repetición.
+      for (let i = 0; i < count; i++) {
+        const j = i + Math.floor(Math.random() * (pool.length - i));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
       }
-
-      setTimeout(fillToHundred, 35);
-    } else {
-      document.getElementById('completeBanner').classList.add('visible');
-      document.getElementById('orbText').innerHTML = '100%<br>🌟';
+      return pool.slice(0, count);
     }
-  }
+    function showResult() {
+      const msg = messages[Math.floor(Math.random() * messages.length)];
+      $('resultEmoji').textContent = msg[0];
+      $('resultMsg').textContent = msg[1];
+      $('resultSub').textContent = `${msg[2]} · ${finalPct}% de energía`;
+      $('welcomeCard').hidden = true;
+      $('resultCard').classList.add('visible');
+      const list = $('taskList');
+      list.replaceChildren();
+      for (const task of pickTasks(4)) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'task-item';
+        const icon = document.createElement('span');
+        icon.className = 'task-icon'; icon.setAttribute('aria-hidden', 'true'); icon.textContent = task.icon;
+        const text = document.createElement('span');
+        text.className = 'task-text'; text.textContent = task.text;
+        const check = document.createElement('span');
+        check.className = 'task-check'; check.setAttribute('aria-hidden', 'true'); check.textContent = '✓';
+        button.append(icon, text, check);
+        button.addEventListener('click', () => completeTask(button));
+        list.append(button);
+      }
+      $('taskSection').classList.add('visible');
+      $('resetBtn').classList.add('visible');
+      announce(`Tu energía es del ${finalPct}%. Elige un gesto para completarla.`);
+      if (window.innerWidth <= 720) {
+        requestAnimationFrame(() => $('resultCard').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'nearest' }));
+      }
+    }
+    function completeTask(button) {
+      if (completed || scanning) return;
+      completed = true;
+      button.classList.add('done');
+      for (const taskButton of $('taskList').querySelectorAll('button')) taskButton.disabled = true;
+      $('orbCaption').textContent = 'Ese pequeño gesto también cuenta. 💚';
+      animateProgress(finalPct, 100, 1000, () => {
+        $('barFill').classList.add('complete');
+        $('orbIcon').textContent = '🌟';
+        $('orbText').textContent = '100% de energía';
+        $('completeBanner').classList.add('visible');
+        announce('¡Energía al 100%! Hoy estás brillando bonito.');
+        if (window.innerWidth <= 720) $('completeBanner').scrollIntoView({behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'nearest'});
+      });
+    }
+    function resetAll() {
+      stopAnimation();
+      scanning = false;
+      completed = false;
+      finalPct = 0;
+      $('orbWrap').classList.remove('scanning');
+      $('orb').disabled = false;
+      $('orbText').innerHTML = 'Tócame para<br>comenzar';
+      $('orbIcon').textContent = '✨';
+      $('orbCaption').textContent = 'Respira hondo. Este ratito es solo tuyo.';
+      $('barSection').classList.remove('visible');
+      $('barFill').classList.remove('complete');
+      setProgress(0);
+      $('resultCard').classList.remove('visible');
+      $('taskSection').classList.remove('visible');
+      $('completeBanner').classList.remove('visible');
+      $('resetBtn').classList.remove('visible');
+      $('taskList').replaceChildren();
+      $('welcomeCard').hidden = false;
+      announce('Medidor reiniciado. Puedes volver a medir tu energía.');
+      if (window.innerWidth <= 720) $('orb').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'center' });
+    }
 
-  fillToHundred();
-}
-
-function resetAll() {
-  scanning = false;
-  completed = false;
-  finalPct = 0;
-
-  document.getElementById('orbWrap').classList.remove('scanning');
-  document.getElementById('orb').onclick = startScan;
-  document.getElementById('orbText').innerHTML = 'Tócame<br>✨';
-
-  document.getElementById('barSection').classList.remove('visible');
-  document.getElementById('barFill').style.width = '0%';
-  document.getElementById('barFill').classList.remove('complete');
-  document.getElementById('barPct').textContent = '0%';
-
-  document.getElementById('resultCard').classList.remove('visible');
-  document.getElementById('taskSection').classList.remove('visible');
-  document.getElementById('completeBanner').classList.remove('visible');
-  document.getElementById('resetBtn').classList.remove('visible');
-
-  document.getElementById('taskList').innerHTML = '';
-}
-</script>
+    $('orb').addEventListener('click', startScan);
+    $('resetBtn').addEventListener('click', resetAll);
+    setThemeAt();
+    // El paisaje también cambia sin recargar si la página permanece abierta.
+    setInterval(setThemeAt, 60_000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) setThemeAt(); });
+  </script>
+</body>
+</html>
